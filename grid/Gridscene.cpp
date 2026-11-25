@@ -1,7 +1,9 @@
-#include "gridscene.h"
-#include "backgrounditem.h"
+#include "gridscene.hpp"
+#include "backgrounditem.hpp"
 
 #include <QGraphicsItem>
+#include <QGraphicsSceneContextMenuEvent>
+#include <QMenu>
 #include <QPainter>
 #include <QPen>
 #include <QPixmap>
@@ -10,18 +12,17 @@
 #include <QLineF>
 #include <cmath>
 
-namespace 
-{
-    constexpr qreal kBackgroundZ = -1000;
-    constexpr qreal kGridLinesZ  = -500;
-}
+
+constexpr qreal BackgroundZ = -1000;
+constexpr qreal GridLinesZ  = -500;
+
 
 class GridLinesItem : public QGraphicsItem
 {
 public:
     explicit GridLinesItem(GridScene *scene) : m_scene(scene)
     {
-        setZValue(kGridLinesZ);
+        setZValue(GridLinesZ);
         setFlag(QGraphicsItem::ItemUsesExtendedStyleOption, true);
         setAcceptedMouseButtons(Qt::NoButton);
     }
@@ -53,7 +54,9 @@ private:
 };
 
 GridScene::GridScene(QObject *parent)
-    : QGraphicsScene(parent)
+    : QGraphicsScene(parent),
+      m_topZ(BackgroundZ),
+      m_bottomZ(BackgroundZ)
 {
     setSceneRect(-100000, -100000, 200000, 200000);
     addItem(new GridLinesItem(this));
@@ -67,34 +70,72 @@ void GridScene::setGridSize(int size)
     update();
 }
 
+void GridScene::bringToFront(BackgroundItem *item)
+{
+    if (item)
+        item->setZValue(++m_topZ);
+}
+
+void GridScene::sendToBack(BackgroundItem *item)
+{
+    if (item)
+        item->setZValue(--m_bottomZ);
+}
+
 bool GridScene::setBackgroundImage(const QString &filePath)
 {
     QPixmap pixmap(filePath);
     if (pixmap.isNull())
         return false;
 
-    if (m_backgroundItem) 
-    {
-        removeItem(m_backgroundItem);
-        delete m_backgroundItem;
-        m_backgroundItem = nullptr;
-    }
-
-    m_backgroundItem = new BackgroundItem(pixmap);
-    m_backgroundItem->setZValue(kBackgroundZ);
+    auto *item = new BackgroundItem(pixmap);
+    item->setZValue(++m_topZ); 
 
     const qreal maxSide = 1500;
     const qreal biggest = qMax(pixmap.width(), pixmap.height());
     if (biggest > maxSide)
-        m_backgroundItem->setScale(maxSide / biggest);
+        item->setScale(maxSide / biggest);
 
-    // Центрираме картината в (0, 0) - това е центърът на изгледа по подразбиране.
-    m_backgroundItem->setPos(-pixmap.width() / 2.0, -pixmap.height() / 2.0);
+    const qreal offset = 40.0 * (m_backgroundCount % 10);
+    item->setPos(-pixmap.width() / 2.0 + offset, -pixmap.height() / 2.0 + offset);
+    ++m_backgroundCount;
 
-    addItem(m_backgroundItem);
+    addItem(item);
     clearSelection();
-    m_backgroundItem->setSelected(true);
+    item->setSelected(true);
     return true;
+}
+
+void GridScene::contextMenuEvent(QGraphicsSceneContextMenuEvent *event)
+{
+    BackgroundItem *item = nullptr;
+    const QList<QGraphicsItem *> hit = items(event->scenePos());
+    for (QGraphicsItem *g : hit) 
+    {
+        if ((item = dynamic_cast<BackgroundItem *>(g)))
+            break;
+    }
+
+    if (!item) 
+    {
+        QGraphicsScene::contextMenuEvent(event);
+        return;
+    }
+
+    clearSelection();
+    item->setSelected(true);
+
+    QMenu menu;
+    QAction *front = menu.addAction(tr("Bring to front"));
+    QAction *back  = menu.addAction(tr("Send to back"));
+
+    QAction *chosen = menu.exec(event->screenPos());
+    if (chosen == front)
+        bringToFront(item);
+    else if (chosen == back)
+        sendToBack(item);
+
+    event->accept();
 }
 
 void GridScene::drawBackground(QPainter *painter, const QRectF &rect)

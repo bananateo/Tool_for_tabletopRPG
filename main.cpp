@@ -2,10 +2,10 @@
 #include <QMainWindow>
 #include <QDockWidget>
 
-#include "grid/gridview.h"
-#include "grid/gridscene.h"
+#include "grid/gridview.hpp"
+#include "grid/gridscene.hpp"
 
-#include "ui/panel.h"
+#include "ui/panel.hpp"
 
 int main(int argc, char *argv[])
 {

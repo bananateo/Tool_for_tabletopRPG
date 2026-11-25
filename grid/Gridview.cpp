@@ -1,4 +1,4 @@
-#include "gridview.h"
+#include "gridview.hpp"
 #include <QWheelEvent>
 #include <QtGlobal>
 

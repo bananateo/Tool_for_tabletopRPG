@@ -14,14 +14,17 @@ public:
     int gridSize() const { return m_gridSize; }
     void setGridSize(int size);
 
-public slots:
-    // Зарежда картина от файл и я слага ЗАД grid-а. Заменя предишната.
+    void bringToFront(BackgroundItem *item);
+    void sendToBack(BackgroundItem *item);
+
     bool setBackgroundImage(const QString &filePath);
 
-protected:
-    void drawBackground(QPainter *painter, const QRectF &rect) override;
-
 private:
+    void drawBackground(QPainter *painter, const QRectF &rect) override;
+    void contextMenuEvent(QGraphicsSceneContextMenuEvent *event) override;
+
     int m_gridSize = 50;
-    BackgroundItem *m_backgroundItem = nullptr;
+    int m_backgroundCount = 0;   
+    qreal m_topZ;                
+    qreal m_bottomZ;            
 };

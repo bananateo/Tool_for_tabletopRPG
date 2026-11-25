@@ -9,13 +9,13 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets)
 
 add_executable(MyQtApp
     main.cpp
-    grid/gridscene.h
+    grid/gridscene.hpp
     grid/gridscene.cpp
-    ui/panel.h
+    ui/panel.hpp
     ui/panel.cpp
-    grid/gridview.h
+    grid/gridview.hpp
     grid/gridview.cpp
-    grid/backgrounditem.h
+    grid/backgrounditem.hpp
     grid/backgrounditem.cpp
 )
 

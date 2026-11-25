@@ -1,4 +1,4 @@
-#include "backgrounditem.h"
+#include "backgrounditem.hpp"
 
 #include <QCursor>
 #include <QGraphicsScene>

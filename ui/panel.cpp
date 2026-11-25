@@ -1,4 +1,4 @@
-#include "panel.h"
+#include "panel.hpp"
 
 #include <QFileDialog>
 #include <QPushButton>
@@ -19,11 +19,12 @@ Panel::Panel(QWidget *parent) : QWidget(parent)
 
 void Panel::onAddBackgroundClicked()
 {
-    const QString path = QFileDialog::getOpenFileName(
+    const QStringList paths = QFileDialog::getOpenFileNames(
         this,
-        tr("Choose background image"),
-        QString());
+        tr("Choose background images"),
+        QString(),
+        tr("Images (*.png *.jpg *.jpeg *.bmp *.gif *.webp);;All files (*)"));
 
-    if (!path.isEmpty())
+    for (const QString &path : paths)
         emit backgroundImageSelected(path);
 }
