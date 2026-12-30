@@ -1,5 +1,10 @@
 #include "gridview.hpp"
+#include <QDragEnterEvent>
+#include <QDragMoveEvent>
+#include <QDropEvent>
+#include <QMimeData>
 #include <QWheelEvent>
+#include "tokens/tokentype.hpp"
 #include <QtGlobal>
 
 GridView::GridView(QGraphicsScene *scene, QWidget *parent)
@@ -9,6 +14,7 @@ GridView::GridView(QGraphicsScene *scene, QWidget *parent)
     setDragMode(QGraphicsView::ScrollHandDrag);
     setTransformationAnchor(QGraphicsView::AnchorUnderMouse);
     setResizeAnchor(QGraphicsView::AnchorViewCenter);
+    setAcceptDrops(true);
 }
 
 void GridView::applyZoom(qreal factor)
@@ -34,4 +40,33 @@ void GridView::resetZoom()
 {
     resetTransform();
     m_zoom = 1.0;
+}
+void GridView::dragEnterEvent(QDragEnterEvent *event)
+{
+    if (event->mimeData()->hasFormat(kTokenMimeType))
+        event->acceptProposedAction();
+    else
+        QGraphicsView::dragEnterEvent(event);
+}
+
+void GridView::dragMoveEvent(QDragMoveEvent *event)
+{
+    if (event->mimeData()->hasFormat(kTokenMimeType))
+        event->acceptProposedAction();
+    else
+        QGraphicsView::dragMoveEvent(event);
+}
+
+void GridView::dropEvent(QDropEvent *event)
+{
+    if (!event->mimeData()->hasFormat(kTokenMimeType))
+    {
+        QGraphicsView::dropEvent(event);
+        return;
+    }
+
+    const QString typeId = QString::fromUtf8(event->mimeData()->data(kTokenMimeType));
+    emit tokenTypeDropped(typeId, mapToScene(event->position().toPoint()));
+    event->setDropAction(Qt::CopyAction);
+    event->accept();
 }

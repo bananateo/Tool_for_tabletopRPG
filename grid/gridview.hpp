@@ -7,6 +7,9 @@ class GridView : public QGraphicsView
 public:
     explicit GridView(QGraphicsScene *scene, QWidget *parent = nullptr);
 
+signals:
+    void tokenTypeDropped(const QString &typeId, const QPointF &scenePos);
+
 public slots:
     void zoomIn();
     void zoomOut();
@@ -14,6 +17,9 @@ public slots:
 
 protected:
     void wheelEvent(QWheelEvent *event) override;
+    void dragEnterEvent(QDragEnterEvent *event) override;
+    void dragMoveEvent(QDragMoveEvent *event) override;
+    void dropEvent(QDropEvent *event) override;
 
 private:
     void applyZoom(qreal factor);

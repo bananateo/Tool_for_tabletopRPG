@@ -1,12 +1,14 @@
 #include "panel.hpp"
+#include "tokenlibrarywidget.hpp"
 
 #include <QFileDialog>
+#include <QFrame>
 #include <QPushButton>
 #include <QVBoxLayout>
 
-Panel::Panel(QWidget *parent) : QWidget(parent)
+Panel::Panel(TokenLibrary *tokenLibrary, QWidget *parent) : QWidget(parent)
 {
-    setMinimumWidth(200);
+    setMinimumWidth(240);
 
     auto *layout = new QVBoxLayout(this);
 
@@ -14,7 +16,14 @@ Panel::Panel(QWidget *parent) : QWidget(parent)
     connect(addBackgroundButton, &QPushButton::clicked, this, &Panel::onAddBackgroundClicked);
     layout->addWidget(addBackgroundButton);
 
-    layout->addStretch();
+    auto *line = new QFrame(this);
+    line->setFrameShape(QFrame::HLine);
+    line->setFrameShadow(QFrame::Sunken);
+    layout->addWidget(line);
+
+    auto *tokens = new TokenLibraryWidget(tokenLibrary, this);
+    connect(tokens, &TokenLibraryWidget::tokenTypeActivated, this, &Panel::tokenTypeActivated);
+    layout->addWidget(tokens, 1);
 }
 
 void Panel::onAddBackgroundClicked()
